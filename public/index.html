@@ -5,39 +5,65 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Saboot</title>
 <style>
-  :root { --bg:#f6f4ef; --ink:#1b1b1b; --muted:#6b6b6b; --card:#fff; --line:#e4e0d6; --ok:#1f7a4a; --bad:#b3261e; --brand:#14532d; }
+  :root { --bg:#f4f5f4; --ink:#1c1f1d; --muted:#6b726e; --card:#fff; --line:#e5e7e5; --ok:#1f7a4a; --bad:#b3261e; --brand:#14532d; --shadow:0 1px 2px rgba(16,24,20,.05),0 4px 14px rgba(16,24,20,.06); }
   * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
-  header { padding:16px 20px; border-bottom:1px solid var(--line); background:var(--card); display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; }
-  header h1 { margin:0; font-size:20px; } header p { margin:0; color:var(--muted); font-size:14px; }
-  main { display:grid; grid-template-columns: minmax(300px, 420px) 1fr; gap:16px; padding:16px; }
-  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; }
-  h2 { font-size:15px; margin:0 0 10px; }
+  body { margin:0; font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; font-size:14px; background:var(--bg); color:var(--ink); }
+  aside { position:fixed; left:0; top:0; bottom:0; width:220px; background:var(--brand); color:#dcefe3; padding:20px 14px; display:flex; flex-direction:column; gap:4px; }
+  aside .brand { font-size:20px; font-weight:700; color:#fff; padding:4px 10px 18px; letter-spacing:.3px; }
+  aside a { display:block; padding:9px 12px; border-radius:10px; color:#cfe6d8; text-decoration:none; font-weight:500; cursor:default; }
+  aside a.act { background:rgba(255,255,255,.14); color:#fff; }
+  .wrap { margin-left:220px; }
+  header { padding:14px 24px; border-bottom:1px solid var(--line); background:var(--card); display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  header p { margin:0; font-weight:600; font-size:15px; }
+  .chip { background:#e8f3ec; color:var(--brand); border:1px solid #cfe6d8; padding:5px 12px; border-radius:999px; font-size:12px; font-weight:600; }
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; padding:20px 24px 0; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; box-shadow:var(--shadow); }
+  .kpi span { display:block; color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.5px; }
+  .kpi b { display:block; font-size:24px; margin-top:4px; color:var(--brand); }
+  main { display:grid; grid-template-columns: minmax(300px, 400px) 1fr; gap:20px; padding:20px 24px 28px; align-items:start; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; box-shadow:var(--shadow); }
+  .phone { max-width:400px; padding:0; overflow:hidden; border:8px solid #1c1f1d; border-radius:28px; }
+  .phone .ph { background:#075e54; color:#fff; padding:12px 16px; font-weight:600; }
+  .phone .pb { padding:12px; background:#f0f2f0; }
+  h2 { font-size:15px; margin:0 0 12px; }
   select, input, button, textarea { font: inherit; }
-  select, input, textarea { width:100%; padding:8px; border:1px solid var(--line); border-radius:8px; background:#fff; }
-  .row { display:flex; gap:8px; margin:8px 0; }
-  button { padding:10px 14px; border-radius:8px; border:1px solid var(--line); background:#fff; cursor:pointer; }
+  select, input, textarea { width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:10px; background:#fff; }
+  .row { display:flex; gap:8px; margin:10px 0; }
+  button { padding:10px 14px; border-radius:10px; border:1px solid var(--line); background:#fff; cursor:pointer; }
+  button:hover { background:#f4f5f4; }
   button.primary { background:var(--brand); color:#fff; border-color:var(--brand); }
-  button.mic { width:100%; font-size:18px; padding:16px; background:var(--brand); color:#fff; border:none; border-radius:999px; }
+  button.mic { width:100%; font-size:16px; padding:14px; background:var(--brand); color:#fff; border:none; border-radius:999px; }
   button.mic.on { background:var(--bad); }
-  .chat { height:300px; overflow:auto; border:1px solid var(--line); border-radius:10px; padding:10px; background:#efeae2; }
-  .msg { max-width:85%; padding:8px 10px; border-radius:10px; margin:6px 0; font-size:14px; line-height:1.35; }
+  .chat { height:300px; overflow:auto; border-radius:10px; padding:10px; background:#efeae2; }
+  .msg { max-width:85%; padding:8px 10px; border-radius:10px; margin:6px 0; font-size:14px; line-height:1.35; box-shadow:0 1px 1px rgba(0,0,0,.08); }
   .me { background:#d9fdd3; margin-left:auto; } .bot { background:#fff; }
   .alert { color:var(--bad); font-weight:600; } .okc { color:var(--ok); font-weight:600; }
-  table { width:100%; border-collapse:collapse; font-size:13px; } th, td { text-align:left; padding:6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  table { width:100%; border-collapse:collapse; font-size:13px; } th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:12px; }
   code { font-size:11px; word-break:break-all; color:var(--muted); }
   .muted { color:var(--muted); font-size:13px; }
   .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; border:1px solid var(--line); }
+  main > section { min-width:0; } .card { overflow-x:auto; }
+  @media (max-width: 860px) { aside { display:none; } .wrap { margin-left:0; } main { grid-template-columns: 1fr; padding:16px; } .kpis { grid-template-columns:1fr 1fr; padding:16px 16px 0; } header { padding:12px 16px; } }
 </style>
 </head>
 <body>
+<aside><div class="brand">Saboot</div><a class="act">Live dock</a><a>Shipments</a><a>Evidence ledger</a><a>Claims</a></aside>
+<div class="wrap">
 <header>
-  <div><h1>Saboot</h1><p>Every shipment has a story. Now it has proof.</p></div>
-  <p>Voice-first evidence for B2B shipments. Hindi, Hinglish, English. No app, no typing.</p>
+  <p>Every shipment has a story. Now it has proof.</p>
+  <span class="chip">Voice-first · Hindi · Hinglish · English</span>
 </header>
+<div class="kpis">
+  <div class="kpi"><span>Shipments today</span><b id="k1">3</b></div>
+  <div class="kpi"><span>Mismatches flagged</span><b id="k2">0</b></div>
+  <div class="kpi"><span>Records sealed</span><b id="k3">0</b></div>
+  <div class="kpi"><span>Chain status</span><b id="k4">Ready</b></div>
+</div>
 <main>
-  <section class="card">
+  <section class="card phone">
+    <div class="ph">Driver · WhatsApp voice note</div>
+    <div class="pb">
     <h2>Driver / supervisor (voice)</h2>
     <div class="row">
       <select id="ship"></select>
@@ -50,6 +76,7 @@
     <div class="row"><button class="mic" id="mic">🎙 Tap and speak</button></div>
     <div class="row"><input id="typed" placeholder="No mic? Type it: 48 mein se 46 liye, do MRP ki wajah se reject"><button id="send">Send</button></div>
     <p class="muted">Say "haan" to seal the record or "nahi" to correct. Numbers are read back as word and digits, because 38 and 48 sound alike in Hindi.</p>
+    </div>
   </section>
   <section class="card">
     <h2>Owner screen</h2>
@@ -61,6 +88,16 @@
     <pre id="claimOut" class="muted" style="white-space:pre-wrap"></pre>
   </section>
 </main>
+</div>
 <script src="app.js"></script>
+<script>
+setInterval(function(){try{
+ var q=function(x){return document.querySelectorAll(x).length};
+ var set=function(i,v){document.getElementById(i).textContent=v};
+ var n=q('#ships tbody tr'); if(n) set('k1',n);
+ set('k2',q('#ships tbody .alert')); set('k3',q('#ledger tbody tr'));
+ var v=document.getElementById('verify').textContent.trim(); if(v) set('k4',v);
+}catch(e){}},1000);
+</script>
 </body>
 </html>
