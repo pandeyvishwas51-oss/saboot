@@ -7,6 +7,7 @@ let pending = null; // what was understood, waiting for "haan"
 function say(text, who = 'bot', cls = '') {
   const d = document.createElement('div');
   d.className = `msg ${who} ${cls}`; d.textContent = text;
+  const ts = document.createElement('span'); ts.className = 'ts'; ts.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); d.appendChild(ts);
   $('chat').appendChild(d); $('chat').scrollTop = 1e9;
   if (who === 'bot' && 'speechSynthesis' in window) {
     const u = new SpeechSynthesisUtterance(text); u.lang = 'hi-IN'; u.rate = 1; speechSynthesis.cancel(); speechSynthesis.speak(u);
@@ -37,10 +38,10 @@ $('mic').onclick = () => {
   if (!SR) { say('Is browser mein mic nahi chalta. Neeche type kijiye.', 'bot', 'alert'); return; }
   if (rec) { rec.stop(); return; }
   rec = new SR(); rec.lang = $('lang').value; rec.interimResults = false; rec.maxAlternatives = 1;
-  $('mic').classList.add('on'); $('mic').textContent = '⏺ Listening... tap to stop';
+  $('mic').classList.add('on'); $('mic').textContent = 'Listening... tap to stop';
   rec.onresult = (e) => handle(e.results[0][0].transcript);
   rec.onerror = () => say('Awaaz saaf nahi aayi, ek baar phir boliye.', 'bot', 'alert');
-  rec.onend = () => { rec = null; $('mic').classList.remove('on'); $('mic').textContent = '🎙 Tap and speak'; };
+  rec.onend = () => { rec = null; $('mic').classList.remove('on'); $('mic').textContent = 'Tap and speak'; };
   rec.start();
 };
 $('send').onclick = () => { const t = $('typed').value; $('typed').value = ''; handle(t); };
@@ -52,13 +53,13 @@ async function refresh() {
   sel.innerHTML = ships.map((s) => `<option value="${esc(s.id)}">${esc(s.id)} · ${esc(s.invoiced)} cartons · ${esc(s.to)}</option>`).join('');
   if (cur) sel.value = cur;
   $('ships').querySelector('tbody').innerHTML = ships.map((s) => {
-    const lines = s.split.lines.map((l) => `${esc(l.party)}: ${esc(l.boxes)} (${esc(l.why)})`).join('<br>') || (s.split.missing.length ? `waiting for ${esc(s.split.missing.join(', '))}` : '<span class="okc">no loss</span>');
+    const lines = s.split.lines.map((l) => `<div class="loss"><b>${esc(l.party)}</b><span class="n">${esc(l.boxes)} cartons</span><span class="muted">${esc(l.why)}</span></div>`).join('') || (s.split.missing.length ? `<span class="muted">Waiting for ${esc(s.split.missing.join(', '))}</span>` : '<span class="okc">no loss</span>');
     return `<tr><td>${esc(s.id)}<br><span class="muted">${esc(s.channel)}</span></td><td>${esc(s.invoice)}<br><span class="muted">${esc(s.invoiced)} cartons</span></td><td>${esc(s.dispatched ?? '·')}</td><td>${esc(s.delivered ?? '·')}${s.rejected ? `<br><span class="alert">${esc(s.rejected)} rejected</span>` : ''}</td><td>${esc(s.grn ?? '·')}</td><td>${lines}</td></tr>`;
   }).join('');
   const l = await api('/api/ledger');
   $('verify').textContent = l.verify.ok ? `chain intact · ${l.verify.records} records` : `EDIT DETECTED at record #${l.verify.brokenAt}`;
   $('verify').className = `pill ${l.verify.ok ? 'okc' : 'alert'}`;
-  $('ledger').querySelector('tbody').innerHTML = l.records.map((r) => `<tr><td>${r.seq}</td><td>${esc(r.shipmentId)}</td><td>${esc(r.stage)}</td><td>${esc(r.transcript)}</td><td><code>${r.hash}</code></td></tr>`).join('');
+  $('ledger').querySelector('tbody').innerHTML = l.records.map((r) => `<tr><td>${esc(r.seq)}</td><td>${esc(r.shipmentId)}</td><td>${esc(r.stage)}</td><td>${esc(r.transcript)}</td><td><code title="${esc(r.hash)}">${esc(r.hash)}</code></td></tr>`).join('') || '<tr class="empty"><td class="empty" colspan="5">No records sealed yet. Speak or type a handover on the driver phone, then say "haan".</td></tr>';
 }
 $('grnBtn').onclick = async () => { await api('/api/grn', { shipmentId: $('grnShip').value.trim(), received: $('grnQty').value }); refresh(); };
 $('tamper').onclick = async () => { await api('/api/tamper', { seq: 1 }); refresh(); };
