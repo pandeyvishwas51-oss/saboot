@@ -8,6 +8,9 @@ import { makeLedger } from './src/ledger.js';
 import { splitLiability } from './src/liability.js';
 
 const PORT = Number(process.env.PORT || 3000);
+// Demo-only controls (simulate an edit, reset): on only when SABOOT_DEMO=1.
+const DEMO = process.env.SABOOT_DEMO === '1';
+const STAGES = new Set(['dispatch', 'delivery']);
 const ROOT = new URL('.', import.meta.url).pathname;
 const ledger = makeLedger(join(ROOT, 'data', 'ledger.json'));
 
@@ -65,12 +68,16 @@ createServer(async (req, res) => {
     }
     // Step 2: on "haan", seal the record into the hash chain.
     if (p === '/api/confirm' && req.method === 'POST') {
-      const { shipmentId, stage, role, transcript, parsed, answer, gps } = await readBody(req);
+      const { shipmentId, stage, transcript, answer, gps } = await readBody(req);
       const ship = byId(shipmentId);
       if (!ship) return json(res, 404, { error: 'unknown shipment' });
+      if (!STAGES.has(stage)) return json(res, 400, { error: 'stage must be dispatch or delivery' });
+      // the record is built from the transcript on the server, never from client-sent parsed values
+      const parsed = parseHandover(String(transcript || '').slice(0, 500));
+      const role = stage === 'dispatch' ? 'supervisor' : 'driver';
       const yes = parseConfirm(answer);
       if (yes !== true) return json(res, 200, { sealed: false, retry: yes === false ? 'Theek hai, dobara boliye.' : 'Haan ya nahi boliye.' });
-      const rec = ledger.append({ shipmentId, invoice: ship.invoice, ewb: ship.ewb, stage, role: role || 'driver', transcript, parsed, gps: gps || null });
+      const rec = ledger.append({ shipmentId, invoice: ship.invoice, ewb: ship.ewb, stage, role, transcript: String(transcript || '').slice(0, 500), parsed, gps: gps || null });
       return json(res, 200, { sealed: true, record: rec });
     }
     if (p === '/api/grn' && req.method === 'POST') {
@@ -81,8 +88,10 @@ createServer(async (req, res) => {
       return json(res, 200, { ok: true });
     }
     if (p === '/api/ledger') return json(res, 200, { records: ledger.all(), verify: ledger.verify() });
-    if (p === '/api/tamper' && req.method === 'POST') { const { seq } = await readBody(req); ledger.tamper(Number(seq), 'transcript', 'EDITED LATER'); return json(res, 200, ledger.verify()); }
-    if (p === '/api/reset' && req.method === 'POST') { ledger.reset(); shipments.forEach((s) => { s.grn = null; }); return json(res, 200, { ok: true }); }
+    if (p === '/api/tamper' && req.method === 'POST') {
+      if (!DEMO) return json(res, 403, { error: 'demo controls are off (set SABOOT_DEMO=1)' }); const { seq } = await readBody(req); ledger.tamper(Number(seq), 'transcript', 'EDITED LATER'); return json(res, 200, ledger.verify()); }
+    if (p === '/api/reset' && req.method === 'POST') {
+      if (!DEMO) return json(res, 403, { error: 'demo controls are off (set SABOOT_DEMO=1)' }); ledger.reset(); shipments.forEach((s) => { s.grn = null; }); return json(res, 200, { ok: true }); }
     if (p === '/api/claim') {
       const ship = byId(url.searchParams.get('id'));
       if (!ship) return json(res, 404, { error: 'unknown shipment' });

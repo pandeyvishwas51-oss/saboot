@@ -3,4 +3,6 @@ services:
     build: .
     ports:
       - "3000:3000"
+    environment:
+      - SABOOT_DEMO=1   # demo-only controls (simulate an edit, reset); remove in production
     restart: unless-stopped

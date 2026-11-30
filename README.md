@@ -38,6 +38,12 @@ Without Docker: `node server.js` (Node 20+, no dependencies).
 node --test test/
 ```
 
+## Prototype limits
+
+- No login: this is a hackathon prototype. Production needs authentication, with the role taken from the session.
+- The record is always built on the server from the transcript; the client cannot send its own counts.
+- "Simulate an edit" and "Reset" are demo-only and work only with `SABOOT_DEMO=1` (set in docker-compose.yml for the demo).
+
 ## Data
 
 All shipments are synthetic. No real company data is used.

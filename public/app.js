@@ -49,11 +49,11 @@ $('typed').onkeydown = (e) => { if (e.key === 'Enter') $('send').onclick(); };
 async function refresh() {
   const ships = await api('/api/shipments');
   const sel = $('ship'); const cur = sel.value;
-  sel.innerHTML = ships.map((s) => `<option value="${s.id}">${s.id} · ${s.invoiced} cartons · ${s.to}</option>`).join('');
+  sel.innerHTML = ships.map((s) => `<option value="${esc(s.id)}">${esc(s.id)} · ${esc(s.invoiced)} cartons · ${esc(s.to)}</option>`).join('');
   if (cur) sel.value = cur;
   $('ships').querySelector('tbody').innerHTML = ships.map((s) => {
-    const lines = s.split.lines.map((l) => `${l.party}: ${l.boxes} (${l.why})`).join('<br>') || (s.split.missing.length ? `waiting for ${s.split.missing.join(', ')}` : '<span class="okc">no loss</span>');
-    return `<tr><td>${s.id}<br><span class="muted">${s.channel}</span></td><td>${s.invoice}<br><span class="muted">${s.invoiced} cartons</span></td><td>${s.dispatched ?? '·'}</td><td>${s.delivered ?? '·'}${s.rejected ? `<br><span class="alert">${s.rejected} rejected</span>` : ''}</td><td>${s.grn ?? '·'}</td><td>${lines}</td></tr>`;
+    const lines = s.split.lines.map((l) => `${esc(l.party)}: ${esc(l.boxes)} (${esc(l.why)})`).join('<br>') || (s.split.missing.length ? `waiting for ${esc(s.split.missing.join(', '))}` : '<span class="okc">no loss</span>');
+    return `<tr><td>${esc(s.id)}<br><span class="muted">${esc(s.channel)}</span></td><td>${esc(s.invoice)}<br><span class="muted">${esc(s.invoiced)} cartons</span></td><td>${esc(s.dispatched ?? '·')}</td><td>${esc(s.delivered ?? '·')}${s.rejected ? `<br><span class="alert">${esc(s.rejected)} rejected</span>` : ''}</td><td>${esc(s.grn ?? '·')}</td><td>${lines}</td></tr>`;
   }).join('');
   const l = await api('/api/ledger');
   $('verify').textContent = l.verify.ok ? `chain intact · ${l.verify.records} records` : `EDIT DETECTED at record #${l.verify.brokenAt}`;

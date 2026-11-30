@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Saboot Pitch Deck</title>
+<style>
+@page{size:1280px 720px;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;color:#1a1a1a}
+.s{width:1280px;height:720px;padding:56px 80px;page-break-after:always;break-after:page;position:relative;overflow:hidden;background:#fff;border-left:14px solid #14532d}
+.s:last-child{page-break-after:auto;break-after:auto}
+.n{position:absolute;right:48px;bottom:28px;font-size:16px;color:#14532d}
+.k{font-size:18px;letter-spacing:2px;text-transform:uppercase;color:#14532d;font-weight:700;margin:0 0 12px}
+h1{font-size:44px;line-height:1.15;margin:0 0 24px;color:#14532d}
+p,li{font-size:24px;line-height:1.45;margin:0 0 16px}
+ul{margin:0;padding-left:28px}
+li{margin-bottom:12px}
+.q{border-left:6px solid #14532d;background:#f0f7f2;padding:14px 20px;font-size:23px;margin:0 0 18px}
+.cover{background:#14532d;color:#fff;border-left:14px solid #0b3a1f}
+.cover h1{color:#fff;font-size:120px;margin:90px 0 10px}
+.cover p{color:#e6f2ea}
+.cover .t{font-size:38px;font-style:italic}
+.small p,.small li{font-size:21px}
+</style></head><body>
+
+<section class="s cover"><p class="k" style="color:#bfe3cb">Hackathon pitch</p>
+<h1>Saboot</h1>
+<p class="t">Every shipment has a story. Now it has proof.</p>
+<p>A voice-first evidence engine for B2B shipments in India.</p>
+<p>Theme: Livelihoods and small business.</p>
+<p>Team: threearrow.</p></section>
+
+<section class="s"><p class="k">The problem</p><h1>A truck delivers 48 cartons and nobody can prove what happened</h1>
+<p>A truck reaches a quick-commerce warehouse with 48 cartons. The receiver accepts 46 and rejects two for an MRP mismatch. He stamps the delivery challan without recording the rejection.</p>
+<p>A week later a debit note arrives, and nobody can prove what happened.</p>
+<ul><li>The brand writes off the goods.</li><li>The channel marks a short supply, which hurts the brand's scorecard.</li><li>The transporter's freight is cut.</li><li>The ops team loses days to phone calls.</li></ul><div class="n">2 / 9</div></section>
+
+<section class="s"><p class="k">Who has it, how often</p><h1>The people at the dock speak their own language, and the problem repeats daily</h1>
+<p>Drivers, supervisors and dock receivers speak Hindi, Hinglish, Marathi, Tamil and Punjabi. They do not type English, so forms and apps do not reach them.</p>
+<p>Brands and 3PLs ship B2B to quick-commerce and marketplace warehouses, and they carry the cost of every unproven deduction.</p>
+<p>It happens at docks across India every day.</p><div class="n">3 / 9</div></section>
+
+<section class="s small"><p class="k">The product</p><h1>One core flow, from the dock to a tamper-evident record</h1>
+<ul>
+<li>The driver sends a voice note at the dock: "48 mein se 46 liye, do MRP ki wajah se reject."</li>
+<li>Saboot asks the follow-up a dispute needs: "Dono carton aapke paas hain? Receiver se challan par '46 received, 2 MRP reject' likhwa ke stamp lagwao, photo bhejo."</li>
+<li>The receiver gives a voice confirmation with consent, or Saboot records the refusal.</li>
+<li>Saboot reads every number back as a word and as digits, because 38 and 48 sound alike in Hindi.</li>
+<li>The result is a tamper-evident record linked to the caller's number, GPS if available, timestamp, invoice and e-way bill. Ops is alerted before the truck leaves.</li>
+<li>The same engine covers loading counts and road stops, where it prompts the authorised transporter to request an e-way bill extension.</li></ul><div class="n">4 / 9</div></section>
+
+<section class="s"><p class="k">Why voice</p><h1>Workers already explain exceptions out loud</h1>
+<p>Drivers and supervisors already explain exceptions on calls and voice notes, in their own languages.</p>
+<p>Saboot turns that natural conversation into structured evidence through contextual questions.</p>
+<p>There are no forms to fill, no new app to learn and no English typing.</p><div class="n">5 / 9</div></section>
+
+<section class="s"><p class="k">Why it is different</p><h1>Others show where the truck is. Saboot shows what happened to the goods.</h1>
+<p>Tracking platforms show where the truck is. Driver-calling bots ask for an ETA.</p>
+<p>Saboot establishes what happened to the goods. It keeps an evidence checklist for each kind of exception (shortage, damage, rejection) and keeps asking until the required evidence is captured or escalated.</p>
+<p>It does this while the truck is still at the dock, when evidence can still be collected.</p><div class="n">6 / 9</div></section>
+
+<section class="s small"><p class="k">How it is built</p><h1>A working prototype that runs with one command</h1>
+<ul>
+<li>A zero-dependency Node server.</li>
+<li>Browser Web Speech API for recognition (hi-IN, en-IN, mr-IN, ta-IN, pa-IN) and speech synthesis.</li>
+<li>A rules-based Hinglish and Devanagari number parser.</li>
+<li>A SHA-256 hash chain with a verify view, a loss split (loading, transit, channel) and a claim pack.</li>
+<li>It runs with docker compose up and needs no API keys.</li></ul>
+<p style="margin-top:18px">Dependency: browser speech recognition (Chrome or Edge). If it is unavailable or becomes costly, the typed and keypad fallback keeps the flow working, and an Indian speech API can be swapped in.</p><div class="n">7 / 9</div></section>
+
+<section class="s small"><p class="k">Impact and how we would know</p><h1>A four-week pilot with clear targets</h1>
+<p>Pilot: one brand, two transporters, 20 trucks, four weeks. Targets:</p>
+<ul>
+<li>8 of 10 mismatches leave with a stamped remark or a recorded refusal.</li>
+<li>1 in 3 debit notes is contested with evidence in month one.</li>
+<li>Dispute time and team hours are halved.</li>
+<li>9 of 10 first-time drivers finish unaided.</li></ul>
+<p style="margin-top:14px">Why it matters: quick-commerce platforms raise short and damage deductions at the dock as debit notes (Terra Insight). One D2C brand spent 72+ hours a month chasing PODs (ClickPost's Kapiva case study).</p><div class="n">8 / 9</div></section>
+
+<section class="s small"><p class="k">Launch plan and main risk</p><h1>Start with quick-commerce trucks, then every handover of goods</h1>
+<p>We start with B2B truck deliveries into quick-commerce and marketplace warehouses, then expand to every handover of goods in India. Brands and 3PLs pay per shipment.</p>
+<p><b>Main risk:</b> receivers and channels may not cooperate. We record the refusal, ask for a photo of the unloaded stack, escalate while the truck is still there, and start with channels that accept receiver remarks.</p>
+<p><b>Second risk:</b> noisy docks. We handle them with number read-back and a keypad fallback.</p><div class="n">9 / 9</div></section>
+</body></html>
