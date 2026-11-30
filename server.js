@@ -48,7 +48,10 @@ function followUp(ship, stage, h) {
 }
 
 const json = (res, code, body) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(body)); };
-const readBody = (req) => new Promise((ok) => { let b = ''; req.on('data', (c) => { b += c; }); req.on('end', () => { try { ok(JSON.parse(b || '{}')); } catch { ok({}); } }); });
+// 16 KB cap: a larger body is dropped and read as empty.
+const readBody = (req) => new Promise((ok) => { let b = ''; let over = false; req.on('data', (c) => { if (over) return; b += c; if (b.length > 16384) { over = true; b = ''; } }); req.on('end', () => { try { ok(over ? {} : JSON.parse(b || '{}')); } catch { ok({}); } }); });
+// GPS as { lat, lng } with finite values in range, else null.
+const cleanGps = (g) => (g && Number.isFinite(g.lat) && Number.isFinite(g.lng) && Math.abs(g.lat) <= 90 && Math.abs(g.lng) <= 180 ? { lat: g.lat, lng: g.lng } : null);
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
 
 createServer(async (req, res) => {
@@ -77,7 +80,7 @@ createServer(async (req, res) => {
       const role = stage === 'dispatch' ? 'supervisor' : 'driver';
       const yes = parseConfirm(answer);
       if (yes !== true) return json(res, 200, { sealed: false, retry: yes === false ? 'Theek hai, dobara boliye.' : 'Haan ya nahi boliye.' });
-      const rec = ledger.append({ shipmentId, invoice: ship.invoice, ewb: ship.ewb, stage, role, transcript: String(transcript || '').slice(0, 500), parsed, gps: gps || null });
+      const rec = ledger.append({ shipmentId, invoice: ship.invoice, ewb: ship.ewb, stage, role, transcript: String(transcript || '').slice(0, 500), parsed, gps: cleanGps(gps) });
       return json(res, 200, { sealed: true, record: rec });
     }
     if (p === '/api/grn' && req.method === 'POST') {
