@@ -1,0 +1,9 @@
+{
+  "name": "saboot",
+  "version": "0.1.0",
+  "description": "Every shipment has a story. Now it has proof. Voice-first evidence engine for B2B shipments in India.",
+  "type": "module",
+  "scripts": { "start": "node server.js", "test": "node --test test/" },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}

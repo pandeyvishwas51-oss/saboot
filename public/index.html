@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saboot</title>
+<style>
+  :root { --bg:#f6f4ef; --ink:#1b1b1b; --muted:#6b6b6b; --card:#fff; --line:#e4e0d6; --ok:#1f7a4a; --bad:#b3261e; --brand:#14532d; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:16px 20px; border-bottom:1px solid var(--line); background:var(--card); display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; }
+  header h1 { margin:0; font-size:20px; } header p { margin:0; color:var(--muted); font-size:14px; }
+  main { display:grid; grid-template-columns: minmax(300px, 420px) 1fr; gap:16px; padding:16px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; }
+  h2 { font-size:15px; margin:0 0 10px; }
+  select, input, button, textarea { font: inherit; }
+  select, input, textarea { width:100%; padding:8px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .row { display:flex; gap:8px; margin:8px 0; }
+  button { padding:10px 14px; border-radius:8px; border:1px solid var(--line); background:#fff; cursor:pointer; }
+  button.primary { background:var(--brand); color:#fff; border-color:var(--brand); }
+  button.mic { width:100%; font-size:18px; padding:16px; background:var(--brand); color:#fff; border:none; border-radius:999px; }
+  button.mic.on { background:var(--bad); }
+  .chat { height:300px; overflow:auto; border:1px solid var(--line); border-radius:10px; padding:10px; background:#efeae2; }
+  .msg { max-width:85%; padding:8px 10px; border-radius:10px; margin:6px 0; font-size:14px; line-height:1.35; }
+  .me { background:#d9fdd3; margin-left:auto; } .bot { background:#fff; }
+  .alert { color:var(--bad); font-weight:600; } .okc { color:var(--ok); font-weight:600; }
+  table { width:100%; border-collapse:collapse; font-size:13px; } th, td { text-align:left; padding:6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  code { font-size:11px; word-break:break-all; color:var(--muted); }
+  .muted { color:var(--muted); font-size:13px; }
+  .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; border:1px solid var(--line); }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Saboot</h1><p>Every shipment has a story. Now it has proof.</p></div>
+  <p>Voice-first evidence for B2B shipments. Hindi, Hinglish, English. No app, no typing.</p>
+</header>
+<main>
+  <section class="card">
+    <h2>Driver / supervisor (voice)</h2>
+    <div class="row">
+      <select id="ship"></select>
+      <select id="stage"><option value="dispatch">Loading (dispatch)</option><option value="delivery" selected>Dock (delivery)</option></select>
+    </div>
+    <div class="row">
+      <select id="lang"><option value="hi-IN">Hindi / Hinglish</option><option value="en-IN">English (India)</option><option value="mr-IN">Marathi</option><option value="ta-IN">Tamil</option><option value="pa-IN">Punjabi</option></select>
+    </div>
+    <div class="chat" id="chat"></div>
+    <div class="row"><button class="mic" id="mic">🎙 Tap and speak</button></div>
+    <div class="row"><input id="typed" placeholder="No mic? Type it: 48 mein se 46 liye, do MRP ki wajah se reject"><button id="send">Send</button></div>
+    <p class="muted">Say "haan" to seal the record or "nahi" to correct. Numbers are read back as word and digits, because 38 and 48 sound alike in Hindi.</p>
+  </section>
+  <section class="card">
+    <h2>Owner screen</h2>
+    <table id="ships"><thead><tr><th>Shipment</th><th>Invoice</th><th>Loaded</th><th>Delivered</th><th>GRN</th><th>Where the loss happened</th></tr></thead><tbody></tbody></table>
+    <div class="row"><input id="grnShip" placeholder="Shipment id, e.g. SHP-1001"><input id="grnQty" placeholder="GRN received, e.g. 44"><button id="grnBtn">Import GRN</button></div>
+    <h2 style="margin-top:14px">Evidence ledger <span id="verify" class="pill"></span></h2>
+    <table id="ledger"><thead><tr><th>#</th><th>Shipment</th><th>Stage</th><th>What was said</th><th>Hash</th></tr></thead><tbody></tbody></table>
+    <div class="row"><button id="tamper">Simulate an edit of record 1</button><button id="reset">Reset demo</button><button id="claim" class="primary">Claim pack</button></div>
+    <pre id="claimOut" class="muted" style="white-space:pre-wrap"></pre>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
